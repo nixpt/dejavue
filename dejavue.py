@@ -1220,6 +1220,39 @@ def cmd_handoff(args):
     print("Handoff written.")
 
 
+def _truncate_md_sections(text: str, max_chars: int = 4000, max_sections: int = 8) -> str:
+    """Bound large append-only markdown logs (decisions.md / patterns.md) in `dejavue context`
+    so mature repos don't dump 50k+ tokens on arrival. Keeps the most recent `## ` entries."""
+    if len(text) <= max_chars:
+        return text
+    parts = text.split("\n## ")
+    if len(parts) <= 1:
+        omitted_kb = (len(text) - max_chars) // 1024
+        return (
+            f"[truncated: omitted ~{omitted_kb} KB earlier content — "
+            f"use 'dejavue recall <query>' or 'dejavue context --full']\n\n"
+            + text[-max_chars:]
+        )
+    header = parts[0]
+    entries = parts[1:]
+    kept = []
+    used = len(header)
+    for entry in reversed(entries[-max_sections:]):
+        chunk = "\n## " + entry
+        if kept and used + len(chunk) > max_chars:
+            break
+        kept.append(chunk)
+        used += len(chunk)
+    kept.reverse()
+    omitted = len(entries) - len(kept)
+    omitted_kb = max(1, (len(text) - used) // 1024)
+    notice = (
+        f"\n[truncated: omitted {omitted} earlier entries (~{omitted_kb} KB) — "
+        f"use 'dejavue recall <query>' or 'dejavue context --full']\n"
+    )
+    return header + notice + "".join(kept)
+
+
 def cmd_context(args):
     # staleness warnings (hidden behind --check-stale for pre-push hook use)
     if getattr(args, "check_stale", False):
@@ -1245,10 +1278,14 @@ def cmd_context(args):
     # rules.md sits with invariants: both are normative (what an agent must/should
     # do here), unlike patterns.md which is merely descriptive. An agent that
     # doesn't read the project's rules on arrival will violate them by accident.
+    full = getattr(args, "full", False)
     for path, label in [(HANDOFF, "handoff.md"), (STATE, "state.md"), (DECISIONS, "decisions.md"), (INVARIANTS, "invariants.md"), (RULES, "rules.md"), (PATTERNS, "patterns.md")]:
         if path.exists():
             print(f"--- {label} ---\n")
-            print(path.read_text(encoding="utf-8"))
+            txt = path.read_text(encoding="utf-8")
+            if not full and label in ("decisions.md", "patterns.md"):
+                txt = _truncate_md_sections(txt)
+            print(txt)
 
     # Traps & incidents surface prominently — not just in the last-N timeline tail — because
     # they are the highest-value memory the feature exists to preserve (a trap/incident must
@@ -1257,8 +1294,13 @@ def cmd_context(args):
     if TIMELINE.exists():
         hazards = [ev for ev in events if ev.get("event") in ("trap", "incident")]
         if hazards:
+            max_hazards = None if full else 15
+            shown = hazards if max_hazards is None else hazards[-max_hazards:]
+            omitted_h = len(hazards) - len(shown)
             print("--- traps & incidents ---\n")
-            for ev in hazards:
+            if omitted_h > 0:
+                print(f"  [truncated: omitted {omitted_h} earlier traps/incidents — use 'dejavue recall <query>' or 'dejavue context --full']")
+            for ev in shown:
                 print(f"  [{ev.get('event','')}] {ev.get('summary','')}")
             print()
 
@@ -4904,6 +4946,8 @@ def main():
     p = sub.add_parser("context", help="Print all .md files + last N timeline entries.")
     p.add_argument("--check-stale", action="store_true", dest="check_stale",
                    help="Only print staleness warnings (used by pre-push hook).")
+    p.add_argument("--full", action="store_true",
+                   help="Print full decisions.md and patterns.md without truncation.")
     p.add_argument("-n", type=int, default=10, metavar="N",
                    help="Number of recent events to show (default 10).")
     p.set_defaults(func=cmd_context)
