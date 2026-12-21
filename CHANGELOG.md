@@ -7,6 +7,140 @@ any v1.x release can be read by any later v1.x release without migration.
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-21
+
+- gitignore: ignore *mcp*.json at any depth
+- Merge pull request #18 from nixpt/agent/vyoma/DEJAVUE-cap-context
+- context: cap decisions/patterns/hazards by default; add --full
+- Merge pull request #15 from nixpt/agent/vega/plan-rendered-view
+- fix(plan): an ignored-but-unrendered TASKS.md is still the view (fresh clone)
+- feat(plan): capture to the timeline when the planner is a rendered view; plan --close
+- Merge pull request #14 from nixpt/agent/coordinator/DEJAVUE-TIMELINES-DESIGN
+- docs: 09 conflict-free timelines (session dirs of immutable event files) + the durable-why/session boundary
+- Merge pull request #12 from nixpt/agent/architect-opt/DEJAVUE-OPT-1
+- docs(.dejavue): generalize a downstream repo reference (public-repo rule)
+- test: check reports a legacy post-commit hook as obsolete
+- docs: record DEJAVUE-OPT-1 decisions and captured findings
+- refactor: table-driven decision entry, shared lifecycle args, since cleanup
+- refactor: dedupe metadata helpers, labeled-event commands and timeline parsing
+- feat: retire the post-commit hook — changed --auto and hook posttooluse are no-ops
+- Merge pull request #13 from nixpt/agent/coordinator/DEJAVUE-NO-VENDOR
+- Merge remote-tracking branch 'origin/master' into agent/coordinator/DEJAVUE-NO-VENDOR
+- Merge pull request #11 from nixpt/agent/coordinator/DEJAVUE-LICENSE-MIT
+- feat(init): vendoring off by default, opt in with --vendor
+- chore(license): MIT notice in dejavue.py + skills; grant earlier versions under MIT too
+- chore(license): relicense to MIT (was OCPL 1.0)
+- feat: in-session capture via runner hooks + index freshness in the boot packet
+- chore(security): ignore agent/MCP artifacts and secret-shaped files
+- fix: init actually vendors dejavue.py, making the CLAUDE.md fallback promise true
+- docs(dejavue-workflow): capture the post-commit hook's self-perpetuating dirty diff
+- merge origin/master — take Vega's dejavue memory + coordinator-perspective doc
+- feat: add global --repo; fixes a silently-dead boot-packet injection
+- feat: add `plan` and `rule` commands
+- chore(dejavue): session meta (timeline/invariants/gitattributes)
+- merge origin/master into local (theirs-policy: origin for add/add conflicts)
+- feat: add domain owner metadata
+- feat: add project values metadata
+- feat: add tension tracking metadata
+- feat: add author type metadata
+- feat: record conflict rationale
+- feat: add squash summary
+- feat: add explain command
+- feat: add project epochs
+- feat: add branch merge summaries
+- feat: add dcp capabilities report
+- feat: ship P1 memory metadata
+- Merge branch 'agent/codex/dejavue-clean-tree-hook'
+- docs: add thin dejavue wrapper manifest
+- fix(hook): keep auto-capture worktrees clean
+- docs: refresh dejavue public context
+- chore: public release scrub
+- docs: design backlog/ triage → strengths-gaps + toolchain-integration docs (release pass)
+- docs: design triage → DCP §9 universal interoperability layer (release pass)
+- Merge pull request #8 from nixpt/feat/changelog-cmd
+- Merge pull request #8 from nixpt/feat/changelog-cmd
+- feat: dejavue changelog <range> — why-aware markdown changelog (P1 #1)
+- feat: dejavue changelog <range> — why-aware markdown changelog (P1 #1)
+- chore: record v2.1.0 + resolve the --supersedes trap in dejavue memory
+- chore: record v2.1.0 + resolve the --supersedes trap in dejavue memory
+- release: v2.1.0 — institutional-memory P0 wave
+- Merge pull request #7 from nixpt/feat/decision-artifacts
+- feat: decision --artifacts — bind files to a decision for precise blame (P0 #5)
+- Merge pull request #6 from nixpt/feat/supersedes-readback
+- feat: --supersedes read-back — surface "superseded by" in recall/since/context (P0 #4)
+- Merge pull request #5 from nixpt/feat/confidence
+- feat: add --confidence on decision/note (P0 #3)
+- Merge pull request #4 from nixpt/feat/entities
+- feat: add entities[] subject links — --entity + `entities` command (P0 #2)
+- Merge pull request #3 from nixpt/feat/pattern-command
+- feat: add `pattern` command + patterns.md (P0 #1 from scratch/deja audit)
+- docs(roadmap): close institutional-cognition gaps from full coverage audit
+- docs(roadmap): prioritize backlog + close scratch/deja capture gaps
+- chore: record v2.0.2 session in dejavue memory + roadmap
+- Merge pull request #2 from nixpt/fix/v2.0.2-correctness
+- fix: v2.0.2 — correctness pass over the v2.0.1 feature set
+- chore: session close — update dejavue memory + gitignore egg-info
+- skills: update dejavue/dejavue-workflow for v2.0.1
+- release: v2.0.1 — changelog, roadmap, completions, skill copies
+- feat: note-commit --trailer amends commit msg with Dejavue-Event trailer
+- feat: install post-checkout hook on dejavue init
+- feat: since accepts git revision range syntax (ref..ref)
+- feat: add --supersedes and --durability to decision
+- feat: add `rejected [<query>]` command
+- feat: add trap, incident, invariant event types
+- roadmap: park scratch brainstorm ideas into v2.x and v3.x sections
+- docs: document pipx/pip install paths + shell completion setup
+- packaging: add pre-generated completions/ for distro packagers
+- feat: add `completion {bash,zsh,fish}` subcommand
+- packaging: add pyproject.toml for pipx/pip install
+- skills: update dejavue/dejavue-workflow for v2.0.0 RC
+- spec: §8.5 agent discovery SHOULD clause for init auto-discovery
+- docs: README version table — correct v1.3 count, add v2.0 promote + auto-discovery
+- examples: migrate seeded-by-chatgpt from .joker/ to .dejavue/ layout
+- test: 113 — init discovery graceful when skills/ absent (standalone script)
+- docs: README commands table — add import/export --target/promote, update init row
+- docs: README Status — DCP/1.0 spec draft → Release Candidate
+- chore(rc): v2.0.0-rc1 prep — init auto-discovery, spec RC, 121 tests
+- docs: post-merge reconcile — mark DCP v2.0.0 wave shipped (session)
+- merge: DCP-CORE — context.md + import/export adapters + v1.4 features (v2.0.0, 119 tests)
+- merge: DCP-SPEC — DCP/1.0 standard + repositioning + foundry.toml v2.0/dcp:1.0
+- chore(dejavue): dogfood DCP handoff for the DCP-CORE wave
+- feat(dcp): M4 glossary + M5 v1.4 features; bump v2.0.0
+- feat(dcp): M2 import + M3 non-destructive export adapters
+- feat(dcp): M1 instruction layer — context.md + shared frontmatter parser
+- chore(foundry): reconcile registration for v2.0 / DCP — version 2.0.0, format_dependency dcp:1.0
+- docs: DCP/1.0 standard + reposition dejavue as context protocol (v2.0)
+- docs: Wave A hygiene — reconcile ROADMAP + DCP maturation plan (session)
+- chore: update openko scaffold reference to openko-network org
+- chore: update OCPL references to v1.1
+- feat: OpenKO Foundry registration — OCPL license, foundry.toml, stewardship
+- feat: v1.3.0 — depth + git integration wave (36 commands, 100/100 tests)
+- feat: v1.2.0 — expression + discovery wave (31 commands, 88/88 tests)
+- feat: v1.1.0 — check/archive/roster/config/install-skill + circuit breaker
+- feat: v1.0.0 — 20 commands, format stable, 62/62 tests
+- feat(decision): --outcome flag — third section for shipped-state / current-state
+- chore(dogfood): commit hook-emitted file_changed events from 6ae9564
+- docs: add ROADMAP.md — shipped vs in-flight vs v0.4 candidates
+- chore(dogfood): commit hook-emitted file_changed events from 42dd178
+- fix(hook): capture merge + root commits via diff-tree -m --first-parent --root
+- fix(handoff): make --next repeatable so multiple next-steps render as bullets
+- dogfood(session): capture Option A canonical-source decision + state + handoff
+- docs(skills): Option A canonical-source — skills/ becomes single source of truth
+- feat(recall): add --semantic cosine-ranked recall (v0.2)
+- chore(dogfood): commit pending hook captures from 2d76021 + 2a41344
+- Dogfood: validation finding — path field already enables per-crate scoping in v0.1 (a-downstream-project worktree test)
+- Dogfood: cross-link coordinator thread on per-crate --scope feature in handoff
+- Dogfood: capture SKILL.md addition (2 decisions, state + handoff annotations)
+- skill: add dejavue-workflow SKILL.md for agent consumers (Claude Code format, generic — symlink into ~/.claude/skills/ to load)
+- README: genericize nixpt-internal terms for public release
+- docs: reorganize for v0.1 release
+- Dogfood: session close handoff in own .dejavue/
+- v0.1: tests (33/33) + README + merge=union concurrency hardening
+- v0.1 CLI: extend 7→13 commands with FTS5 recall + auto-capture hook
+- Initial commit: dejavue v0.0 prototype + session scoping
+
+
+
 ### Added
 
 - **`plan` respects a rendered planner.** When the detected planner (e.g.
