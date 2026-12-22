@@ -54,6 +54,10 @@ seahorse-server.toml
 .jagent/cache/
 .jagent/mcp/
 .jagent/*mcp*.json
+# The broad form the note above asks for, at any depth: mcp_servers.json, a nested
+# .mcp.json, cursor/mcp.json. The one tracked match is a public example schema.
+*mcp*.json
+!/examples/thin-wrapper/mcp-tools.json
 .khukuri/
 ${SECURE_ENV_DB_PATH}*
 
