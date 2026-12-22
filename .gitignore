@@ -36,14 +36,13 @@ seahorse-server.toml
 # ── agent/MCP artifacts — never commit ──────────────────────────────────────
 # worktree-setup SEEDS a per-agent .mcp.json into every dispatched worktree,
 # carrying the live joker-mcp JWT_SECRET so each horse posts under its own
-# AGENT_NAME. That file must never be committed. It is exactly how a live
-# secret reached nixpt/nerve-mcp (729f370) and water-spider before it.
+# AGENT_NAME. That file must never be committed: a live secret has leaked
+# this way before.
 #
 # Note the glob is *mcp*.json, NOT *.mcp.json — the narrow form does not match
 # `mcp_servers.json`, which is the filename that actually leaked. Do not narrow.
 /.mcp.json
 /.dispatch/
-/.claude/
 .claude/settings.local.json
 .jagent/*.db
 .jagent/*.db-shm
@@ -74,3 +73,13 @@ id_ecdsa*
 credentials*.json
 .netrc
 secrets.json
+
+# ── runner-native dirs — local runtime, never committed ─────────────────────
+# .claude/skills holds the tracked skill exports (links to ../../skills/*); keep it.
+.claude/*
+!/.claude/skills
+.codex/
+# .cursor/rules is the tracked `dejavue export --target cursor` output; keep it.
+.cursor/*
+!.cursor/rules
+.opencode/
