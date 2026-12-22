@@ -3122,6 +3122,43 @@ test_plan_ignored_absent_view_does_not_fall_back() {
     cd /; rm -rf "$TEST_DIR"; trap - EXIT
 }
 
+test_unknown_agent_warns_once() {
+    TEST_DIR="$(setup_repo)"
+    trap cleanup EXIT
+    cd "$TEST_DIR"
+    dv init >/dev/null 2>&1
+    local err
+    err="$(env -u AGENT_NAME -u CLAUDE_CLI -u GIT_AUTHOR_NAME -u DEJAVUE_QUIET \
+        "$PYTHON" "$DEJAVUE" start --goal "no identity" 2>&1 >/dev/null)"
+    assert_contains "warns on unknown agent" "$err" "agent identity unset" || return 1
+    assert_eq "warns once" "$(grep -c 'agent identity unset' <<<"$err")" "1" || return 1
+    assert_contains "still records unknown" "$(cat .dejavue/timeline.jsonl)" '"agent": "unknown"' || return 1
+    err="$(env -u AGENT_NAME -u CLAUDE_CLI -u GIT_AUTHOR_NAME DEJAVUE_QUIET=1 \
+        "$PYTHON" "$DEJAVUE" start --goal "quiet" 2>&1 >/dev/null)"
+    assert_not_contains "DEJAVUE_QUIET silences" "$err" "agent identity unset" || return 1
+    err="$(AGENT_NAME=named "$PYTHON" "$DEJAVUE" start --goal "named" 2>&1 >/dev/null)"
+    assert_not_contains "no warning when named" "$err" "agent identity unset"
+}
+
+test_dejavue_repo_sets_branch_and_commit() {
+    TEST_DIR="$(setup_repo)"
+    trap cleanup EXIT
+    local other
+    other="$(setup_repo)"
+    git -C "$other" checkout -q -b feature-anchored
+    cd "$TEST_DIR"
+    dv init >/dev/null 2>&1
+    AGENT_NAME=t DEJAVUE_REPO="$other" dv start --goal "anchored" >/dev/null 2>&1
+    local last
+    last="$(tail -n 1 .dejavue/timeline.jsonl)"
+    assert_contains "branch from DEJAVUE_REPO" "$last" '"branch": "feature-anchored"' || return 1
+    assert_contains "commit from DEJAVUE_REPO" "$last" "\"commit\": \"$(git -C "$other" rev-parse --short HEAD)\"" || return 1
+    AGENT_NAME=t dv start --goal "cwd" >/dev/null 2>&1
+    last="$(tail -n 1 .dejavue/timeline.jsonl)"
+    assert_not_contains "cwd default unchanged" "$last" "feature-anchored"
+    rm -rf "$other"
+}
+
 main() {
     echo "========================================"
     echo "  dejavue v1.0.0 integration test suite"
@@ -3336,6 +3373,8 @@ main() {
     run_test "189 plan --close hides a capture from --list"   test_plan_close_hides_from_list
     run_test "190 plan --close rejects a non-capture id"      test_plan_close_rejects_unknown
     run_test "191 plan: ignored, absent view → no fallback"   test_plan_ignored_absent_view_does_not_fall_back
+    run_test "192 unknown agent warns once on stderr"        test_unknown_agent_warns_once
+    run_test "193 DEJAVUE_REPO sets branch and commit"       test_dejavue_repo_sets_branch_and_commit
 
     echo ""
     echo "========================================"
