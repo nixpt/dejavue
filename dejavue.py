@@ -167,7 +167,22 @@ def resolve_agent(given=None):
     default = cfg.get("agent_name", "").strip()
     if default:
         return default
+    _warn_unknown_agent()
     return "unknown"
+
+
+_warned_unknown_agent = False
+
+
+def _warn_unknown_agent():
+    """One stderr line per process when no identity is set, so attribution is not lost
+    silently (#17). DEJAVUE_QUIET=1 silences it."""
+    global _warned_unknown_agent
+    if _warned_unknown_agent or os.environ.get("DEJAVUE_QUIET", "").strip() not in ("", "0"):
+        return
+    _warned_unknown_agent = True
+    print("dejavue: agent identity unset; recording agent=unknown "
+          "(set AGENT_NAME, --agent, or agent_name in .dejavue/config)", file=sys.stderr)
 
 
 def now():
@@ -175,14 +190,19 @@ def now():
 
 
 def git_info():
-    def run(cmd):
+    """Branch and commit for the event. They come from DEJAVUE_REPO when it is set (a
+    session anchored in one worktree but invoked from elsewhere), else from the cwd (#17)."""
+    repo = os.environ.get("DEJAVUE_REPO", "").strip()
+    base = ["git", "-C", repo] if repo else ["git"]
+
+    def run(args):
         try:
-            return subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL).strip()
+            return subprocess.check_output(base + args, text=True, stderr=subprocess.DEVNULL).strip()
         except Exception:
             return None
     return {
-        "branch": run(["git", "rev-parse", "--abbrev-ref", "HEAD"]),
-        "commit": run(["git", "rev-parse", "--short", "HEAD"]),
+        "branch": run(["rev-parse", "--abbrev-ref", "HEAD"]),
+        "commit": run(["rev-parse", "--short", "HEAD"]),
     }
 
 

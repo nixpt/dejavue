@@ -486,6 +486,14 @@ memory.
 **Agent identity:** use a stable role name on `--agent` (e.g. `claude`,
 `sonnet`, `reviewer`, `coordinator`), not a model version. The role is what
 the next session looks up; model versions change beneath the role.
+When no identity is set (`--agent`, `AGENT_NAME`, `CLAUDE_CLI`, `GIT_AUTHOR_NAME`,
+or `agent_name` in `.dejavue/config`), the event records `agent=unknown` and
+dejavue prints one line to stderr saying so; `DEJAVUE_QUIET=1` silences it.
+
+**Branch and commit** on each event come from the current directory's repo. A
+session anchored in one worktree but invoked from elsewhere sets
+`DEJAVUE_REPO=<path>` so its events carry that worktree's branch and commit.
+Unlike `--repo`, this does not move where the timeline is written.
 
 
 ## What dejavue is NOT
