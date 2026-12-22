@@ -3,7 +3,7 @@
 The per-repo working surface for agents: sessions, planning and local notes.
 
 ## Committed
-`PROJECT.md` · `PROTOCOL.md` · `TODO.md` · `planning/` · `agents/` · `skills/`
+`PROJECT.md` · `PROTOCOL.md` · `TODO.md` · `planning/` · `agents/`
 
 ## Local (gitignored)
 `sessions/` · `local/` · `sync/` · `worktrees/` · `tmp/` · `knowledge/` · runtime DBs
