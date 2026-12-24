@@ -7,6 +7,8 @@ any v1.x release can be read by any later v1.x release without migration.
 
 ## [Unreleased]
 
+- warn once on stderr when DEJAVUE_REPO names no git repo (branch and commit are then not recorded)
+
 ## [2.2.1] - 2026-12-21
 
 - gitignore: ignore *mcp*.json at any depth
