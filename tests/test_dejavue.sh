@@ -3159,6 +3159,25 @@ test_dejavue_repo_sets_branch_and_commit() {
     rm -rf "$other"
 }
 
+test_bad_dejavue_repo_warns_once() {
+    TEST_DIR="$(setup_repo)"
+    trap cleanup EXIT
+    cd "$TEST_DIR"
+    dv init >/dev/null 2>&1
+    local err
+    err="$(env -u DEJAVUE_QUIET AGENT_NAME=t DEJAVUE_REPO=/nonexistent-dejavue-repo \
+        "$PYTHON" "$DEJAVUE" start --goal "typo" 2>&1 >/dev/null)"
+    assert_contains "warns on a bad DEJAVUE_REPO" "$err" "is not a git repo" || return 1
+    assert_eq "warns once" "$(grep -c 'is not a git repo' <<<"$err")" "1" || return 1
+    assert_contains "still records the event" "$(tail -n 1 .dejavue/timeline.jsonl)" '"goal": "typo"' || return 1
+    err="$(AGENT_NAME=t DEJAVUE_QUIET=1 DEJAVUE_REPO=/nonexistent-dejavue-repo \
+        "$PYTHON" "$DEJAVUE" start --goal "quiet" 2>&1 >/dev/null)"
+    assert_not_contains "DEJAVUE_QUIET silences" "$err" "is not a git repo" || return 1
+    err="$(env -u DEJAVUE_QUIET AGENT_NAME=t DEJAVUE_REPO="$TEST_DIR" \
+        "$PYTHON" "$DEJAVUE" start --goal "good" 2>&1 >/dev/null)"
+    assert_not_contains "no warning for a real repo" "$err" "is not a git repo"
+}
+
 main() {
     echo "========================================"
     echo "  dejavue v1.0.0 integration test suite"
@@ -3375,6 +3394,7 @@ main() {
     run_test "191 plan: ignored, absent view → no fallback"   test_plan_ignored_absent_view_does_not_fall_back
     run_test "192 unknown agent warns once on stderr"        test_unknown_agent_warns_once
     run_test "193 DEJAVUE_REPO sets branch and commit"       test_dejavue_repo_sets_branch_and_commit
+    run_test "194 bad DEJAVUE_REPO warns once on stderr"     test_bad_dejavue_repo_warns_once
 
     echo ""
     echo "========================================"

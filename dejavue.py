@@ -200,10 +200,27 @@ def git_info():
             return subprocess.check_output(base + args, text=True, stderr=subprocess.DEVNULL).strip()
         except Exception:
             return None
-    return {
+    info = {
         "branch": run(["rev-parse", "--abbrev-ref", "HEAD"]),
         "commit": run(["rev-parse", "--short", "HEAD"]),
     }
+    if repo and info["commit"] is None:
+        _warn_bad_repo(repo)
+    return info
+
+
+_warned_bad_repo = False
+
+
+def _warn_bad_repo(repo):
+    """One stderr line per process when DEJAVUE_REPO names no git repo, so a typo does not
+    drop branch and commit silently. DEJAVUE_QUIET=1 silences it."""
+    global _warned_bad_repo
+    if _warned_bad_repo or os.environ.get("DEJAVUE_QUIET", "").strip() not in ("", "0"):
+        return
+    _warned_bad_repo = True
+    print(f"dejavue: DEJAVUE_REPO={repo!r} is not a git repo with a commit; "
+          "recording no branch or commit", file=sys.stderr)
 
 
 def git_run(*cmd):
